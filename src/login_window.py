@@ -1,5 +1,5 @@
 """
-Окно авторизации. Вход по логину (без пароля для демо-режима).
+Окно авторизации: вход по логину (демо-режим, без пароля).
 """
 import tkinter as tk
 from tkinter import ttk, messagebox
@@ -12,6 +12,7 @@ from src.catalog_window import CatalogWindow
 class LoginWindow:
     def __init__(self, root):
         self.root = root
+        self.root.deiconify() 
         self.root.title("Флора: Менеджер заказов — Вход")
         self.root.geometry("400x250")
         self.root.resizable(False, False)
@@ -27,7 +28,7 @@ class LoginWindow:
         ttk.Label(frame, text="Логин:").pack(anchor="w")
         self.login_entry = ttk.Entry(frame, width=40)
         self.login_entry.pack(pady=(0, 10))
-        self.login_entry.insert(0, "admin")  # Подсказка для демо
+        self.login_entry.insert(0, "admin") 
 
         ttk.Label(frame, text="(Демо-режим: пароль не требуется)").pack(anchor="w")
         ttk.Label(frame, text="Доступные логины: admin, manager, client1, client2").pack(anchor="w", pady=(0, 15))
@@ -45,12 +46,15 @@ class LoginWindow:
         try:
             conn = psycopg2.connect(**DB_CONFIG)
             cur = conn.cursor()
-            cur.execute("""
+            cur.execute(
+                """
                 SELECT u.user_id, u.full_name, r.role_name
                 FROM users u
                 JOIN roles r ON u.role_id = r.role_id
                 WHERE u.login = %s
-            """, (login,))
+                """,
+                (login,),
+            )
             user = cur.fetchone()
             cur.close()
             conn.close()
